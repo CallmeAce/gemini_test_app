@@ -25,7 +25,7 @@ genai.configure(api_key=api_key)
 model = genai.GenerativeModel('gemini-3-flash-preview')
 
 # ==========================================
-# 2. 核心处理函数 (针对 Streamlit 优化)
+# 2. 核心处理函数 (已升级：关闭安全拦截)
 # ==========================================
 def analyze_data(file_bytes, mime_type):
     """
@@ -48,8 +48,27 @@ def analyze_data(file_bytes, mime_type):
         "data": file_bytes
     }
     
-    # 发送请求
-    response = model.generate_content([prompt, file_data])
+    # 【关键修改】配置安全设置，全部设为“不拦截”
+    safety_settings = [
+        {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+        {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"},
+    ]
+    
+    # 发送请求 (带上 safety_settings)
+    response = model.generate_content(
+        [prompt, file_data],
+        safety_settings=safety_settings
+    )
+    
+    # 【新增】防报错检查：先看看 AI 有没有吐出东西
+    # 如果被拦截，response.text 会报错，所以我们要先检查 parts
+    if not response.parts:
+        # 如果内容为空，打印出反馈原因（方便调试）
+        error_msg = f"AI 拒绝回答。停止原因: {response.candidates[0].finish_reason}\n反馈详情: {response.prompt_feedback}"
+        raise Exception(error_msg)
+
     return response.text
 
 # ==========================================
@@ -108,4 +127,5 @@ if uploaded_file is not None:
                 
             except Exception as e:
                 st.error(f"发生错误: {e}")
+
                 st.warning("如果报错 'Connection', 请检查代码顶部的 PROXY_PORT 是否正确。")
