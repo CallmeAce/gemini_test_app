@@ -84,7 +84,7 @@ with st.sidebar:
     """)
     st.markdown("---")
     st.markdown("遇到问题？[联系我](红薯 ID:969041660)")
-st.title("💸 金融文档智能清洗助手")
+st.title("💸 金融流水清洗助手")
 st.markdown("### 上传乱糟糟的 PDF/图片，一键转 Excel")
 st.image("示例.png", caption="效果演示：左边是图片，右边是AI清洗后的表格", use_column_width=True)
 
@@ -139,4 +139,5 @@ if uploaded_file is not None:
                 st.error(f"发生错误: {e}")
 
                 st.warning("如果报错 'Connection', 请检查代码顶部的 PROXY_PORT 是否正确。")
+
 
