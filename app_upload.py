@@ -75,9 +75,19 @@ def analyze_data(file_bytes, mime_type):
 # 3. Streamlit 界面代码
 # ==========================================
 st.set_page_config(page_title="金融流水清洗助手", page_icon="💸")
-
+with st.sidebar:
+    st.header("🛡️ 安全声明")
+    st.markdown("""
+    * **隐私优先**：您的文件仅用于AI临时读取，**不会被保存**到任何服务器。
+    * **建议**：上传前请自行对姓名/卡号等敏感信息打码。
+    * **关于作者**：一名正在探索AI的数据分析师。
+    """)
+    st.markdown("---")
+    st.markdown("遇到问题？[联系我](红薯 ID:969041660)")
 st.title("💸 金融文档智能清洗助手")
 st.markdown("### 上传乱糟糟的 PDF/图片，一键转 Excel")
+st.image("示例.png", caption="效果演示：左边是图片，右边是AI清洗后的表格", use_column_width=True)
+
 
 # 文件上传组件
 uploaded_file = st.file_uploader("请拖入文件...", type=["pdf", "png", "jpg", "jpeg"])
@@ -92,7 +102,7 @@ if uploaded_file is not None:
     
     # 清洗按钮
     if st.button("开始AI清洗 🚀", type="primary"):
-        with st.spinner('正在连接大脑进行分析... (请确保代理已开启)'):
+        with st.spinner('正在连接大脑进行分析...'):
             try:
                 # 1. 获取文件字节流 (Streamlit 特有写法)
                 file_bytes = uploaded_file.getvalue()
@@ -121,7 +131,7 @@ if uploaded_file is not None:
                 st.download_button(
                     label="📥 下载 Excel 表格",
                     data=excel_data,
-                    file_name="cleaned_data.xlsx",
+                    file_name="{}.xlsx".format(uploaded_file.name),
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 )
                 
@@ -129,3 +139,4 @@ if uploaded_file is not None:
                 st.error(f"发生错误: {e}")
 
                 st.warning("如果报错 'Connection', 请检查代码顶部的 PROXY_PORT 是否正确。")
+
